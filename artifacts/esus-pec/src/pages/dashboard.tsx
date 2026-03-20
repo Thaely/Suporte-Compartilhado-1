@@ -158,12 +158,33 @@ export default function Dashboard() {
                       paddingAngle={5}
                       dataKey="total"
                       nameKey="prioridade"
+                      label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
+                        if (percent === 0) return null;
+                        const RADIAN = Math.PI / 180;
+                        const radius = outerRadius + 22;
+                        const x = cx + radius * Math.cos(-midAngle * RADIAN);
+                        const y = cy + radius * Math.sin(-midAngle * RADIAN);
+                        return (
+                          <text x={x} y={y} textAnchor="middle" dominantBaseline="central" className="fill-foreground" style={{ fontSize: 12, fontWeight: 700, fill: 'hsl(var(--foreground))' }}>
+                            {`${(percent * 100).toFixed(0)}%`}
+                          </text>
+                        );
+                      }}
+                      labelLine={false}
                     >
                       {(stats?.porPrioridade || []).map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={PRIORIDADE_COLORS[entry.prioridade as keyof typeof PRIORIDADE_COLORS]} />
                       ))}
                     </Pie>
-                    <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 25px -5px rgb(0 0 0 / 0.1)' }} />
+                    <Tooltip
+                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 25px -5px rgb(0 0 0 / 0.1)' }}
+                      formatter={(value: number, name: string) => {
+                        const labels: Record<string, string> = { baixa: "Baixa", media: "Média", alta: "Alta" };
+                        const total = (stats?.porPrioridade || []).reduce((s, e) => s + e.total, 0);
+                        const pct = total > 0 ? ((value / total) * 100).toFixed(1) : "0";
+                        return [`${value} (${pct}%)`, labels[name] ?? name];
+                      }}
+                    />
                     <Legend verticalAlign="bottom" height={36} iconType="circle" formatter={(value) => {
                       const labels: Record<string, string> = { baixa: "Baixa", media: "Média", alta: "Alta" };
                       return <span className="font-medium text-foreground ml-1">{labels[value] ?? value}</span>;
