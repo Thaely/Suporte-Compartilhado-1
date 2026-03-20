@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "e-SUS PEC - Gestão de Suporte"
+version = "1.0.0"
+id = "artifacts/esus-pec"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22281
+
+[services.development]
+run = "pnpm --filter @workspace/esus-pec run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/esus-pec", "run", "build" ]
+publicDir = "artifacts/esus-pec/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22281"
+BASE_PATH = "/"

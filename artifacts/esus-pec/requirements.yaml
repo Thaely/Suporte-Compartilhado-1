@@ -1,0 +1,18 @@
+packages:
+  "recharts": "For the requested dashboard charts (bar, pie, line)"
+  "framer-motion": "For premium micro-interactions and page transitions"
+  "date-fns": "For date formatting and manipulation"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility to merge tailwind classes safely"
+  "lucide-react": "For UI icons"
+
+images:
+  - path: "artifacts/esus-pec/public/images/bg-pattern.png"
+    description: "Subtle, abstract geometric mesh pattern in very light teal and green, lots of white space, opacity 10%, clean corporate healthcare style"
+    aspect_ratio: "16:9"
+
+notes:
+  - App relies on `@workspace/api-client-react` for TanStack Query hooks.
+  - Using a single custom hook file to wrap auto-generated hooks for seamless cache invalidation.
+  - Excel export implemented via native Blob/CSV generation.
+  - PDF export implemented via native window.print() combined with print-specific CSS rules.
