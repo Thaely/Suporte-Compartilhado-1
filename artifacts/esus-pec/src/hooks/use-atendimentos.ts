@@ -6,6 +6,7 @@ import {
   getGetDashboardStatsQueryKey,
   getGetDailyStatsQueryKey
 } from "@workspace/api-client-react";
+import type { CreateAtendimentoInput } from "@workspace/api-client-react";
 
 export function useAtendimentoMutations() {
   const queryClient = useQueryClient();
@@ -29,9 +30,9 @@ export function useAtendimentoMutations() {
   });
 
   return {
-    createAtendimento: createMutation.mutateAsync,
+    createAtendimento: (body: CreateAtendimentoInput) => createMutation.mutateAsync({ data: body }),
     isCreating: createMutation.isPending,
-    deleteAtendimento: deleteMutation.mutateAsync,
+    deleteAtendimento: (params: { id: number }) => deleteMutation.mutateAsync({ id: params.id }),
     isDeleting: deleteMutation.isPending,
   };
 }
