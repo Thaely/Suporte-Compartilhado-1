@@ -6,10 +6,11 @@ import {
   GetAtendimentoParams,
   DeleteAtendimentoParams,
 } from "@workspace/api-zod";
+import { requireAuth, requireAdmin } from "../middlewares/auth";
 
 const router: IRouter = Router();
 
-router.get("/", async (req, res) => {
+router.get("/", requireAuth, async (req, res) => {
   try {
     const { municipio, prioridade, dataInicio, dataFim, mes, ano } = req.query;
 
@@ -58,7 +59,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-router.post("/", async (req, res) => {
+router.post("/", requireAdmin, async (req, res) => {
   try {
     const body = CreateAtendimentoBody.parse(req.body);
 
@@ -86,7 +87,7 @@ router.post("/", async (req, res) => {
   }
 });
 
-router.get("/:id", async (req, res) => {
+router.get("/:id", requireAuth, async (req, res) => {
   try {
     const { id } = GetAtendimentoParams.parse({ id: parseInt(req.params.id) });
 
@@ -114,7 +115,7 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAdmin, async (req, res) => {
   try {
     const { id } = DeleteAtendimentoParams.parse({ id: parseInt(req.params.id) });
 

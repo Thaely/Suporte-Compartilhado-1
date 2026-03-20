@@ -164,7 +164,10 @@ export default function Dashboard() {
                       ))}
                     </Pie>
                     <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 25px -5px rgb(0 0 0 / 0.1)' }} />
-                    <Legend verticalAlign="bottom" height={36} iconType="circle" formatter={(value) => <span className="capitalize font-medium text-foreground ml-1">{value}</span>} />
+                    <Legend verticalAlign="bottom" height={36} iconType="circle" formatter={(value) => {
+                      const labels: Record<string, string> = { baixa: "Baixa", media: "Média", alta: "Alta" };
+                      return <span className="font-medium text-foreground ml-1">{labels[value] ?? value}</span>;
+                    }} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
