@@ -49,6 +49,7 @@ router.get("/", requireAuth, async (req, res) => {
       data: a.data,
       descricao: a.descricao,
       prioridade: a.prioridade,
+      profissao: a.profissao ?? null,
       createdAt: a.createdAt.toISOString(),
     }));
 
@@ -79,6 +80,7 @@ router.post("/", requireAdmin, async (req, res) => {
       data: created.data,
       descricao: created.descricao,
       prioridade: created.prioridade,
+      profissao: created.profissao ?? null,
       createdAt: created.createdAt.toISOString(),
     });
   } catch (err) {

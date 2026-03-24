@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Calendar as CalendarIcon, MapPin, AlignLeft, AlertCircle } from "lucide-react";
+import { X, Calendar as CalendarIcon, MapPin, AlignLeft, AlertCircle, Briefcase } from "lucide-react";
 import { Button, Input, Select, Label } from "./ui";
 import { useAtendimentoMutations } from "@/hooks/use-atendimentos";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/auth-context";
 
 const MUNICIPIOS = ["Ubajara", "Tianguá", "Jijoca de Jericoacoara", "Marco"];
 const PRIORIDADES = [
@@ -15,13 +16,24 @@ const PRIORIDADES = [
 export default function CreateAtendimentoModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) {
   const { createAtendimento, isCreating } = useAtendimentoMutations();
   const { toast } = useToast();
-  
+  const { token } = useAuth();
+  const [profissoes, setProfissoes] = useState<string[]>([]);
+
   const [formData, setFormData] = useState({
     municipio: MUNICIPIOS[0],
     data: new Date().toISOString().split('T')[0],
     descricao: "",
     prioridade: "baixa" as "baixa" | "media" | "alta",
+    profissao: "",
   });
+
+  useEffect(() => {
+    if (!isOpen) return;
+    fetch("/api/profissoes", { headers: { Authorization: `Bearer ${token}` } })
+      .then(r => r.ok ? r.json() : [])
+      .then((data: { nome: string }[]) => setProfissoes(data.map(p => p.nome)))
+      .catch(() => {});
+  }, [isOpen, token]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,25 +42,14 @@ export default function CreateAtendimentoModal({ isOpen, onClose }: { isOpen: bo
         municipio: formData.municipio,
         data: formData.data,
         descricao: formData.descricao,
-        prioridade: formData.prioridade
+        prioridade: formData.prioridade,
+        profissao: formData.profissao || undefined,
       });
-      toast({
-        title: "Sucesso!",
-        description: "Atendimento registrado com sucesso.",
-        variant: "default",
-      });
-      setFormData({
-        ...formData,
-        descricao: "",
-        prioridade: "baixa"
-      });
+      toast({ title: "Sucesso!", description: "Atendimento registrado com sucesso." });
+      setFormData({ ...formData, descricao: "", prioridade: "baixa", profissao: "" });
       onClose();
-    } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível registrar o atendimento.",
-        variant: "destructive",
-      });
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível registrar o atendimento.", variant: "destructive" });
     }
   };
 
@@ -63,7 +64,7 @@ export default function CreateAtendimentoModal({ isOpen, onClose }: { isOpen: bo
             onClick={onClose}
             className="absolute inset-0 bg-black/40 backdrop-blur-sm"
           />
-          
+
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -72,23 +73,16 @@ export default function CreateAtendimentoModal({ isOpen, onClose }: { isOpen: bo
           >
             <div className="px-6 py-4 border-b border-border flex justify-between items-center bg-gray-50/50">
               <h2 className="text-xl font-display font-bold text-foreground">Registrar Atendimento</h2>
-              <button 
-                onClick={onClose}
-                className="p-2 hover:bg-black/5 rounded-full transition-colors text-muted-foreground"
-              >
+              <button onClick={onClose} className="p-2 hover:bg-black/5 rounded-full transition-colors text-muted-foreground">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <form onSubmit={handleSubmit} className="p-6 space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <Label className="flex items-center gap-2"><MapPin className="w-4 h-4 text-primary" /> Município</Label>
-                  <Select
-                    value={formData.municipio}
-                    onChange={(e) => setFormData({ ...formData, municipio: e.target.value })}
-                    required
-                  >
+                  <Select value={formData.municipio} onChange={(e) => setFormData({ ...formData, municipio: e.target.value })} required>
                     {MUNICIPIOS.map(m => <option key={m} value={m}>{m}</option>)}
                   </Select>
                 </div>
@@ -102,6 +96,14 @@ export default function CreateAtendimentoModal({ isOpen, onClose }: { isOpen: bo
                     required
                   />
                 </div>
+              </div>
+
+              <div>
+                <Label className="flex items-center gap-2"><Briefcase className="w-4 h-4 text-primary" /> Função do Solicitante</Label>
+                <Select value={formData.profissao} onChange={(e) => setFormData({ ...formData, profissao: e.target.value })}>
+                  <option value="">— Selecione a função —</option>
+                  {profissoes.map(p => <option key={p} value={p}>{p}</option>)}
+                </Select>
               </div>
 
               <div>
@@ -120,13 +122,10 @@ export default function CreateAtendimentoModal({ isOpen, onClose }: { isOpen: bo
                 <Label className="flex items-center gap-2"><AlertCircle className="w-4 h-4 text-primary" /> Prioridade</Label>
                 <div className="grid grid-cols-3 gap-3 mt-2">
                   {PRIORIDADES.map((p) => (
-                    <label 
-                      key={p.value} 
-                      className={`
-                        relative flex flex-col items-center p-3 rounded-xl border-2 cursor-pointer transition-all duration-200
-                        ${formData.prioridade === p.value ? 'border-primary bg-primary/5 shadow-md' : 'border-border hover:border-primary/30'}
-                      `}
-                    >
+                    <label key={p.value} className={`
+                      relative flex flex-col items-center p-3 rounded-xl border-2 cursor-pointer transition-all duration-200
+                      ${formData.prioridade === p.value ? 'border-primary bg-primary/5 shadow-md' : 'border-border hover:border-primary/30'}
+                    `}>
                       <input
                         type="radio"
                         name="prioridade"
@@ -142,13 +141,9 @@ export default function CreateAtendimentoModal({ isOpen, onClose }: { isOpen: bo
                 </div>
               </div>
 
-              <div className="pt-4 flex gap-3">
-                <Button type="button" variant="ghost" onClick={onClose} className="flex-1">
-                  Cancelar
-                </Button>
-                <Button type="submit" isLoading={isCreating} className="flex-[2]">
-                  Salvar Atendimento
-                </Button>
+              <div className="pt-2 flex gap-3">
+                <Button type="button" variant="ghost" onClick={onClose} className="flex-1">Cancelar</Button>
+                <Button type="submit" isLoading={isCreating} className="flex-[2]">Salvar Atendimento</Button>
               </div>
             </form>
           </motion.div>

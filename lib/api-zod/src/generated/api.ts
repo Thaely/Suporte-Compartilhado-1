@@ -33,6 +33,7 @@ export const ListAtendimentosResponseItem = zod.object({
   data: zod.string(),
   descricao: zod.string(),
   prioridade: zod.enum(["baixa", "media", "alta"]),
+  profissao: zod.string().nullable().optional(),
   createdAt: zod.string(),
 });
 export const ListAtendimentosResponse = zod.array(ListAtendimentosResponseItem);
@@ -45,6 +46,7 @@ export const CreateAtendimentoBody = zod.object({
   data: zod.string(),
   descricao: zod.string(),
   prioridade: zod.enum(["baixa", "media", "alta"]),
+  profissao: zod.string().optional(),
 });
 
 /**
@@ -60,6 +62,7 @@ export const GetAtendimentoResponse = zod.object({
   data: zod.string(),
   descricao: zod.string(),
   prioridade: zod.enum(["baixa", "media", "alta"]),
+  profissao: zod.string().nullable().optional(),
   createdAt: zod.string(),
 });
 

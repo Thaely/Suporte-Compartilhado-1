@@ -24,6 +24,7 @@ export interface Atendimento {
   data: string;
   descricao: string;
   prioridade: AtendimentoPrioridade;
+  profissao?: string | null;
   createdAt: string;
 }
 
@@ -41,6 +42,7 @@ export interface CreateAtendimentoInput {
   data: string;
   descricao: string;
   prioridade: CreateAtendimentoInputPrioridade;
+  profissao?: string;
 }
 
 export interface DeleteResponse {

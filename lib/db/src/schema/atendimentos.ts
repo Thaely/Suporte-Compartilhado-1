@@ -8,6 +8,7 @@ export const atendimentosTable = pgTable("atendimentos", {
   data: date("data").notNull(),
   descricao: text("descricao").notNull(),
   prioridade: text("prioridade").notNull(),
+  profissao: text("profissao"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 

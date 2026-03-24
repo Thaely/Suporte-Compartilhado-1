@@ -133,8 +133,9 @@ export default function History() {
               <tr className="bg-muted/50 border-b border-border text-sm text-muted-foreground font-bold tracking-wider uppercase">
                 <th className="px-6 py-4">Data</th>
                 <th className="px-6 py-4">Município</th>
+                <th className="px-6 py-4">Função</th>
                 <th className="px-6 py-4">Prioridade</th>
-                <th className="px-6 py-4 w-1/2">Descrição</th>
+                <th className="px-6 py-4">Descrição</th>
                 {!isViewMode && <th className="px-6 py-4 text-right no-print">Ações</th>}
               </tr>
             </thead>
@@ -144,6 +145,7 @@ export default function History() {
                   <tr key={i}>
                     <td className="px-6 py-4"><div className="h-4 bg-muted animate-pulse rounded w-20"></div></td>
                     <td className="px-6 py-4"><div className="h-4 bg-muted animate-pulse rounded w-24"></div></td>
+                    <td className="px-6 py-4"><div className="h-4 bg-muted animate-pulse rounded w-28"></div></td>
                     <td className="px-6 py-4"><div className="h-6 bg-muted animate-pulse rounded-full w-16"></div></td>
                     <td className="px-6 py-4"><div className="h-4 bg-muted animate-pulse rounded w-full max-w-md"></div></td>
                     {!isViewMode && <td className="px-6 py-4 text-right no-print"><div className="h-8 bg-muted animate-pulse rounded w-8 ml-auto"></div></td>}
@@ -151,7 +153,7 @@ export default function History() {
                 ))
               ) : atendimentos?.length === 0 ? (
                 <tr>
-                  <td colSpan={isViewMode ? 4 : 5} className="px-6 py-12 text-center text-muted-foreground">
+                  <td colSpan={isViewMode ? 5 : 6} className="px-6 py-12 text-center text-muted-foreground">
                     <Search className="w-12 h-12 mx-auto mb-3 opacity-20" />
                     Nenhum atendimento encontrado com os filtros atuais.
                   </td>
@@ -161,6 +163,15 @@ export default function History() {
                   <tr key={item.id} className="hover:bg-black/[0.02] transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">{formatDateString(item.data)}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-foreground">{item.municipio}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
+                      {(item as any).profissao ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/8 text-primary text-xs font-medium">
+                          {(item as any).profissao}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground/50">—</span>
+                      )}
+                    </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <Badge variant={item.prioridade as any}>{item.prioridade}</Badge>
                     </td>

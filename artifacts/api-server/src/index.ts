@@ -1,6 +1,6 @@
 import app from "./app";
 import { logger } from "./lib/logger";
-import { seedAdminUser } from "./lib/seed";
+import { seedAdminUser, seedProfissoes } from "./lib/seed";
 
 const rawPort = process.env["PORT"];
 
@@ -19,4 +19,5 @@ if (Number.isNaN(port) || port <= 0) {
 app.listen(port, async () => {
   logger.info({ port }, "Server listening");
   await seedAdminUser();
+  await seedProfissoes();
 });

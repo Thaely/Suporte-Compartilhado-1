@@ -4,12 +4,14 @@ import atendimentosRouter from "./atendimentos";
 import dashboardRouter from "./dashboard";
 import authRouter from "./auth";
 import usersRouter from "./users";
+import profissoesRouter from "./profissoes";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use("/auth", authRouter);
 router.use("/users", usersRouter);
+router.use("/profissoes", profissoesRouter);
 router.use("/atendimentos", atendimentosRouter);
 router.use("/dashboard", dashboardRouter);
 
