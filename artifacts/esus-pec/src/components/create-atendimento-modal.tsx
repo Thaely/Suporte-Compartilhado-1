@@ -5,8 +5,8 @@ import { Button, Input, Select, Label } from "./ui";
 import { useAtendimentoMutations } from "@/hooks/use-atendimentos";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/auth-context";
+import { useMunicipios } from "@/hooks/use-municipios";
 
-const MUNICIPIOS = ["Ubajara", "Tianguá", "Jijoca de Jericoacoara", "Marco"];
 const PRIORIDADES = [
   { value: "baixa", label: "Baixa", color: "bg-[hsl(var(--success))]" },
   { value: "media", label: "Média", color: "bg-[hsl(var(--warning))]" },
@@ -17,15 +17,22 @@ export default function CreateAtendimentoModal({ isOpen, onClose }: { isOpen: bo
   const { createAtendimento, isCreating } = useAtendimentoMutations();
   const { toast } = useToast();
   const { token } = useAuth();
+  const { names: municipioNames } = useMunicipios();
   const [profissoes, setProfissoes] = useState<string[]>([]);
 
   const [formData, setFormData] = useState({
-    municipio: MUNICIPIOS[0],
+    municipio: "",
     data: new Date().toISOString().split('T')[0],
     descricao: "",
     prioridade: "baixa" as "baixa" | "media" | "alta",
     profissao: "",
   });
+
+  useEffect(() => {
+    if (municipioNames.length > 0 && !formData.municipio) {
+      setFormData(f => ({ ...f, municipio: municipioNames[0] }));
+    }
+  }, [municipioNames]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -46,7 +53,7 @@ export default function CreateAtendimentoModal({ isOpen, onClose }: { isOpen: bo
         profissao: formData.profissao || undefined,
       });
       toast({ title: "Sucesso!", description: "Atendimento registrado com sucesso." });
-      setFormData({ ...formData, descricao: "", prioridade: "baixa", profissao: "" });
+      setFormData(f => ({ ...f, descricao: "", prioridade: "baixa", profissao: "" }));
       onClose();
     } catch {
       toast({ title: "Erro", description: "Não foi possível registrar o atendimento.", variant: "destructive" });
@@ -83,7 +90,11 @@ export default function CreateAtendimentoModal({ isOpen, onClose }: { isOpen: bo
                 <div>
                   <Label className="flex items-center gap-2"><MapPin className="w-4 h-4 text-primary" /> Município</Label>
                   <Select value={formData.municipio} onChange={(e) => setFormData({ ...formData, municipio: e.target.value })} required>
-                    {MUNICIPIOS.map(m => <option key={m} value={m}>{m}</option>)}
+                    {municipioNames.length === 0 ? (
+                      <option value="">Carregando...</option>
+                    ) : (
+                      municipioNames.map(m => <option key={m} value={m}>{m}</option>)
+                    )}
                   </Select>
                 </div>
 

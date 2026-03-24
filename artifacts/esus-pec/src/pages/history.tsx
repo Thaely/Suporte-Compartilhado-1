@@ -7,14 +7,18 @@ import { useAtendimentoMutations } from "@/hooks/use-atendimentos";
 import { useLocation } from "wouter";
 import { formatDateString } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-
-const MUNICIPIOS = ["Ubajara", "Tianguá", "Jijoca de Jericoacoara", "Marco"];
+import { useAuth } from "@/contexts/auth-context";
+import { useMunicipios } from "@/hooks/use-municipios";
+import { exportPDF } from "@/lib/pdf-export";
 
 export default function History() {
   const [location] = useLocation();
   const [isViewMode, setIsViewMode] = useState(false);
   const { toast } = useToast();
   const { deleteAtendimento } = useAtendimentoMutations();
+  const { user } = useAuth();
+  const { names: municipioNames } = useMunicipios();
+  const [isExportingPDF, setIsExportingPDF] = useState(false);
 
   const [filters, setFilters] = useState({
     municipio: "",
@@ -28,7 +32,6 @@ export default function History() {
     setIsViewMode(params.get("mode") === "view");
   }, [location]);
 
-  // Clean empty filters before querying
   const activeFilters = Object.fromEntries(Object.entries(filters).filter(([_, v]) => v !== ""));
   const { data: atendimentos, isLoading } = useListAtendimentos(activeFilters);
 
@@ -48,27 +51,44 @@ export default function History() {
 
   const handleExportCSV = () => {
     if (!atendimentos || atendimentos.length === 0) return;
-    
-    const headers = "ID,Município,Data,Prioridade,Descrição\n";
-    const rows = atendimentos.map(d => 
-      `${d.id},${d.municipio},${d.data},${d.prioridade},"${d.descricao.replace(/"/g, '""')}"`
+    const headers = "ID,Município,Função,Data,Prioridade,Descrição\n";
+    const rows = atendimentos.map(d =>
+      `${d.id},${d.municipio},${(d as any).profissao || ""},${d.data},${d.prioridade},"${d.descricao.replace(/"/g, '""')}"`
     ).join("\n");
-    
-    const blob = new Blob([headers + rows], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob(["\uFEFF" + headers + rows], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "historico_atendimentos.csv";
+    link.download = `atendimentos_${new Date().toLocaleDateString("pt-BR").replace(/\//g, "-")}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
 
-  const handleExportPDF = () => {
-    window.print();
+  const handleExportPDF = async () => {
+    if (!atendimentos) return;
+    setIsExportingPDF(true);
+    try {
+      await exportPDF({
+        operador: user?.name || "Sistema",
+        atendimentos: atendimentos.map(a => ({
+          id: a.id,
+          data: a.data,
+          municipio: a.municipio,
+          profissao: (a as any).profissao,
+          prioridade: a.prioridade,
+          descricao: a.descricao,
+        })),
+        filters,
+      });
+    } catch (err) {
+      toast({ title: "Erro ao gerar PDF", description: "Tente novamente.", variant: "destructive" });
+    } finally {
+      setIsExportingPDF(false);
+    }
   };
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       className="space-y-6"
@@ -78,15 +98,15 @@ export default function History() {
           <h2 className="text-3xl font-display font-bold text-foreground">Histórico</h2>
           <p className="text-muted-foreground mt-1">Consulte todos os atendimentos registrados</p>
         </div>
-        
+
         <div className="flex gap-2">
-          <Button variant="outline" onClick={handleExportCSV}>
+          <Button variant="outline" onClick={handleExportCSV} disabled={!atendimentos?.length}>
             <FileDown className="w-4 h-4 mr-2" />
             Excel / CSV
           </Button>
-          <Button variant="outline" onClick={handleExportPDF}>
+          <Button variant="outline" onClick={handleExportPDF} isLoading={isExportingPDF} disabled={!atendimentos?.length}>
             <FileText className="w-4 h-4 mr-2" />
-            PDF
+            PDF PluralMed
           </Button>
         </div>
       </div>
@@ -97,7 +117,7 @@ export default function History() {
             <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5 block">Município</label>
             <Select value={filters.municipio} onChange={(e) => setFilters({...filters, municipio: e.target.value})}>
               <option value="">Todos</option>
-              {MUNICIPIOS.map(m => <option key={m} value={m}>{m}</option>)}
+              {municipioNames.map(m => <option key={m} value={m}>{m}</option>)}
             </Select>
           </div>
           <div>

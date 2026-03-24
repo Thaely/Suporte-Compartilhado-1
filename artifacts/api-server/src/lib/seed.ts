@@ -1,4 +1,4 @@
-import { db, usersTable, profissoesTable } from "@workspace/db";
+import { db, usersTable, profissoesTable, municipiosTable } from "@workspace/db";
 import { count } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { logger } from "./logger";
@@ -35,5 +35,19 @@ export async function seedProfissoes() {
     }
   } catch (err) {
     logger.error(err, "Erro ao cadastrar funções padrão.");
+  }
+}
+
+const DEFAULT_MUNICIPIOS = ["Ubajara", "Tianguá", "Jijoca de Jericoacoara", "Marco"];
+
+export async function seedMunicipios() {
+  try {
+    const [{ total }] = await db.select({ total: count() }).from(municipiosTable);
+    if (total === 0) {
+      await db.insert(municipiosTable).values(DEFAULT_MUNICIPIOS.map(nome => ({ nome })));
+      logger.info("Municípios padrão cadastrados.");
+    }
+  } catch (err) {
+    logger.error(err, "Erro ao cadastrar municípios padrão.");
   }
 }

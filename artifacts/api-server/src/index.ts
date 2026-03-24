@@ -1,6 +1,6 @@
 import app from "./app";
 import { logger } from "./lib/logger";
-import { seedAdminUser, seedProfissoes } from "./lib/seed";
+import { seedAdminUser, seedProfissoes, seedMunicipios } from "./lib/seed";
 
 const rawPort = process.env["PORT"];
 
@@ -20,4 +20,5 @@ app.listen(port, async () => {
   logger.info({ port }, "Server listening");
   await seedAdminUser();
   await seedProfissoes();
+  await seedMunicipios();
 });
